@@ -1,8 +1,9 @@
 import fitz  # PyMuPDF
 import google.generativeai as genai
+import os
 
 # Configuração da IA (Aqui você colocará sua chave depois)
-genai.configure(api_key="AIzaSyDWsKc7tPmd80Y5FGrEV9b7um5MpLL8poI")
+
 model = genai.GenerativeModel('gemini-1.5-flash')
 
 def extrair_texto_bula(caminho_pdf):
@@ -29,7 +30,25 @@ def analisar_interacao(texto_bula_a, texto_bula_b):
     response = model.generate_content(prompt)
     return response.text
 
-# --- TESTE DO PROGRAMA ---
-# caminho_1 = "bula_aspirina.pdf"
-# caminho_2 = "bula_varfarina.pdf"
-# print(analisar_interacao(extrair_texto_bula(caminho_1), extrair_texto_bula(caminho_2)))
+# Função para listar as bulas disponíveis na pasta
+def listar_bulas():
+    caminho_pasta = "bulas"
+    arquivos = [f for f in os.listdir(caminho_pasta) if f.endswith('.pdf')]
+    return arquivos
+
+# --- TESTE PRÁTICO ---
+print("Bulas disponíveis:", listar_bulas())
+
+# Simulando a escolha do usuário
+try:
+    # Vamos testar a interação Varfarina + Aspirina
+    caminho_1 = os.path.join("bulas", "varfarina.pdf")
+    caminho_2 = os.path.join("bulas", "aspirina.pdf")
+    
+    print("\nAnalisando interações... aguarde.")
+    resultado = analisar_interacao(extrair_texto_bula(caminho_1), extrair_texto_bula(caminho_2))
+    print("\n--- RELATÓRIO DA IA ---")
+    print(resultado)
+
+except FileNotFoundError:
+    print("\nErro: Certifique-se de que os nomes dos arquivos na pasta /bulas estão corretos.")
